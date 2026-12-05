@@ -44,11 +44,11 @@ PAYLOAD_REPO="itsPLK/ps5-unified-autoloader"
 PAYLOAD_DEST="$ROOT/frontend/autoloader/payloads/payload.elf"
 
 
-# Recovery tip: 2.1.6.
+# Recovery tip: 2.1.7.
 # Verify exact bytes; never replace it with a sibling headless/latest build.
 ELFLAUNCHER_REPO="X-F1REBALL-X/elf-launcher"
-ELFLAUNCHER_TAG="v2.1.6"
-ELFLAUNCHER_PINNED_SHA="5c4a9c3146cf7ac14ce0dab35358eb5ab9cd17c647735d9fcd0932913ac2a9d2"
+ELFLAUNCHER_TAG="v2.1.7"
+ELFLAUNCHER_PINNED_SHA="0baa8d3c550250fba120aa5d583e90aa31bcf2b2fd2d763709085bbff41fa4d9"
 ELFLAUNCHER_DEST="$ROOT/frontend/autoloader/payloads/elf-launcher.elf"
 ELFLAUNCHER_LOCAL_CANDIDATES=(
     "$ELFLAUNCHER_DEST"
@@ -244,10 +244,10 @@ elflauncher_from_local() {
         if [ "$src" != "$ELFLAUNCHER_DEST" ]; then
             cp -f "$src" "$ELFLAUNCHER_DEST"
         fi
-        echo "elf-launcher: verified tip 2.1.6 ($sha)"
+        echo "elf-launcher: verified tip 2.1.7 ($sha)"
         return 0
     done
-    echo "Error: pinned recovery tip missing; rebuild elf-launcher 2.1.6." >&2
+    echo "Error: pinned recovery tip missing; rebuild elf-launcher 2.1.7." >&2
     return 1
 }
 elflauncher_from_local

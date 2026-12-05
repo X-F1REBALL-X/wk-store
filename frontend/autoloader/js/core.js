@@ -82,8 +82,8 @@ W.setLauncherChoice = function (choice) {
   return v;
 };
 
-W.BUNDLED_ELFLAUNCHER_SHA = '5c4a9c3146cf7ac14ce0dab35358eb5ab9cd17c647735d9fcd0932913ac2a9d2';
-W.BUNDLED_ELFLAUNCHER_VER = '2.1.6';
+W.BUNDLED_ELFLAUNCHER_SHA = '0baa8d3c550250fba120aa5d583e90aa31bcf2b2fd2d763709085bbff41fa4d9';
+W.BUNDLED_ELFLAUNCHER_VER = '2.1.7';
 W.CONSOLE_LAUNCHER_URI = 'file:///data/elf-launcher/elf-launcher.elf';
 W.STALL_MS = 18000;
 

@@ -23,7 +23,7 @@ Fresh console with no WK Store yet: skip step 1 and start from step 2.
 - Two jailbreak chains from the tile: **Wobkot** and **Relapse**.
 - Elf Launcher opens by itself after a successful jailbreak.
 - Works offline after install.
-- Bundled Elf Launcher 2.1.6.
+- Bundled Elf Launcher 2.1.7.
 - A separate Restore ELF puts the original PlayStation Store tile back.
 
 ## Chains
@@ -99,7 +99,7 @@ Third-party code keeps its own license where noted in the tree (for example MIT 
 
 - [Wobkot](https://github.com/ufm42/wobkot) by [ufm42](https://github.com/ufm42)
 - Relapse (PS5 WebKit / kernel chain)
-- [Elf Launcher](https://github.com/ps5-payload-dev) / bundled Elf Launcher 2.1.6
+- [Elf Launcher](https://github.com/ps5-payload-dev) / bundled Elf Launcher 2.1.7
 - [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk)
 
 Developed by X-F1REBALL-X.

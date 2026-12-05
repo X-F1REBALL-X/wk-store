@@ -10,7 +10,7 @@ const html=payload.subarray(start,end<0?payload.length:end).toString('utf8');
 function setup(state,up,wantOpen) {
   const calls={send:0,resend:0,open:0,fetch:0,urls:[],timers:[]};
   const W={state:Object.assign({launcherHttpOpenStarted:false},state),els:{progressLabel:{textContent:''}},
-    CHOICE_PAYLOAD_MANAGER:'payload-manager',BUNDLED_ELFLAUNCHER_VER:'2.1.6',CONSOLE_LAUNCHER_URI:'file:///data/elf-launcher/elf-launcher.elf',
+    CHOICE_PAYLOAD_MANAGER:'payload-manager',BUNDLED_ELFLAUNCHER_VER:'2.1.7',CONSOLE_LAUNCHER_URI:'file:///data/elf-launcher/elf-launcher.elf',
     t:k=>k,uiLog:()=>{},beginPayloadLoading:()=>{},uiSetPayload:()=>{},consoleHttpBase:p=>'http://127.0.0.1:'+p+'/',withCacheBust:u=>u};
   class Image {set src(url){calls.urls.push(url);} }
   const context={WKAL:W,document:{getElementById:()=>null},Image,
