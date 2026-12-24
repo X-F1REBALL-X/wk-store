@@ -378,7 +378,7 @@ W.ui.syncChainUi = function () {
 
   var unsupported = fw && fw.num >= 6.0 && fw.num < 7.0;
   if (unsup) unsup.hidden = !unsupported;
-  if (start) start.disabled = !!unsupported || W.state.chainStarted;
+  if (start) start.disabled = !!unsupported || W.state.chainStarted || !!(W.cacheGate && !W.cacheGate.ready);
 
   if (chip) {
     if (!fw) {
@@ -453,6 +453,180 @@ W.ui.refreshCfiFromLauncher = function () {
   if (W.persistCfiFromLauncher) W.persistCfiFromLauncher(function () {});
 };
 
+/* ---- AppCache gate: one fill, one progress UI, one wait queue. ----
+   Created once at page load (main.js calls W.ui.initCacheGate). Page open and
+   Start both wait on W.whenCacheReady; nothing else listens to applicationCache.
+   Progress is shown only on the Start button; the Preparing modal stays hidden. */
+W.cacheGate = W.cacheGate || null;
+
+W.ui.cacheMarkerUrl = function () {
+  try {
+    if (W.state && W.state.APP_BASE) return W.state.APP_BASE + '__complete__';
+    var m = String(location.pathname || '').match(/^(.*\/app\/[^\/]+\/)/);
+    if (m) return m[1] + '__complete__';
+  } catch (e) {}
+  return null;
+};
+
+/* cb(true) only for HTTP 200. Error, timeout and status 0 are cb(false).
+   cb(null) when there is no marker path to check. No query string: the request
+   must match the AppCache entry exactly. */
+W.ui.checkCacheMarker = function (cb) {
+  var url = W.ui.cacheMarkerUrl();
+  if (!url) { cb(null); return; }
+  var fin = false;
+  function end(ok) { if (!fin) { fin = true; cb(ok); } }
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true);
+    x.timeout = 4000;
+    x.onload = function () { end(x.status === 200); };
+    x.onerror = function () { end(false); };
+    x.ontimeout = function () { end(false); };
+    x.send();
+  } catch (e) { end(false); }
+};
+
+W.ui._gatePaint = function (g, label) {
+  g.label = label || '';
+  try {
+    var go = document.getElementById('startJailbreak');
+    if (!go || g.ready || W.state.chainStarted || W.state.alreadyJailbroken || W.ui._countdownOn) return;
+    go.disabled = true;
+    go.classList.remove('is-cancel');
+    go.textContent = label || (W.t('caching') || 'Caching...');
+  } catch (e) {}
+};
+
+W.ui._gateReady = function (g, why) {
+  if (g.ready) return;
+  g.ready = true;
+  g.label = '';
+  try { if (W.uiLog) W.uiLog('[boot] AppCache ready (' + why + ') - starting chain', 'info'); } catch (e) {}
+  try {
+    var go = document.getElementById('startJailbreak');
+    if (go && !W.state.chainStarted && !W.state.alreadyJailbroken && !W.ui._countdownOn) {
+      go.textContent = W.t('startJailbreak');
+    }
+    W.ui.syncChainUi();
+  } catch (e2) {}
+  var w = g.waiters;
+  g.waiters = [];
+  for (var i = 0; i < w.length; i++) { try { w[i](); } catch (e3) {} }
+};
+
+/* Decide from the current AppCache status. Runs on page open and on terminal events only.
+   update() is called at most once, and only from IDLE with the marker missing. */
+W.ui._gateEvaluate = function (g, why) {
+  if (g.ready) return;
+  if (g.verifying) { g.pending = true; return; }
+  var st = -1;
+  try { st = g.ac.status; } catch (e0) {}
+  if (st === 4) {
+    try { g.ac.swapCache(); } catch (e1) {}
+    try { st = g.ac.status; } catch (e2) {}
+    if (st === 4 && (why === 'updateready' || why === 'cached' || why === 'noupdate')) {
+      W.ui._gateReady(g, why);
+      return;
+    }
+  }
+  if (st === 2 || st === 3) {
+    W.ui._gatePaint(g, g.pct ? 'Caching ' + g.pct + '%' : (W.t('caching') || 'Caching...'));
+    return;
+  }
+  if (st === 1) {
+    /* IDLE alone is not ready. Start only after cached, noupdate, or updateready. */
+    if (why === 'cached' || why === 'noupdate' || why === 'updateready') {
+      W.ui._gateReady(g, why);
+      return;
+    }
+    if (!g.updateCalled) {
+      g.updateCalled = true;
+      g.idleSince = Date.now();
+      W.ui._gatePaint(g, 'Checking cache...');
+      try { if (W.uiLog) W.uiLog('[boot] AppCache IDLE, waiting for cache finish event', 'info'); } catch (e4) {}
+      try { g.ac.update(); } catch (e5) {}
+      return;
+    }
+    /* update() did not send a finish event. If it is still idle, the cache is not downloading. */
+    if (!g.idleSince) g.idleSince = Date.now();
+    if (Date.now() - g.idleSince >= 1000) {
+      W.ui._gateReady(g, 'idle');
+      return;
+    }
+    W.ui._gatePaint(g, 'Waiting for cache...');
+    return;
+  }
+  /* 0 UNCACHED or 5 OBSOLETE: update() is not valid here; events drive the next step. */
+  W.ui._gatePaint(g, g.failed ? 'Cache failed - reload this page' : (W.t('caching') || 'Caching...'));
+};
+
+W.ui.initCacheGate = function () {
+  if (W.cacheGate) return W.cacheGate;
+  var g = { ready: false, waiters: [], label: '', pct: 0, updateCalled: false,
+            verifying: false, pending: false, failed: false, ac: null, idleSince: 0, sawBusy: false };
+  W.cacheGate = g;
+  var ac = null, man = '';
+  try { ac = (typeof applicationCache !== 'undefined') ? applicationCache : null; } catch (e0) { ac = null; }
+  try { man = document.documentElement ? document.documentElement.getAttribute('manifest') : ''; } catch (e1) { man = ''; }
+  /* No html manifest (GitHub Pages host) or no AppCache API (PC preview): nothing to wait for. */
+  if (!ac || !man) { W.ui._gateReady(g, 'no-appcache'); return g; }
+  g.ac = ac;
+  function terminal(name) {
+    return function () {
+      if (name === 'error' || name === 'obsolete') g.failed = true;
+      W.ui._gateEvaluate(g, name);
+    };
+  }
+  try {
+    ac.addEventListener('checking', function () { W.ui._gatePaint(g, 'Checking cache...'); }, false);
+    ac.addEventListener('downloading', function () { W.ui._gatePaint(g, g.pct ? 'Caching ' + g.pct + '%' : 'Caching files...'); }, false);
+    ac.addEventListener('progress', function (e) {
+      var p = 0;
+      try {
+        if (e && e.total > 0) p = Math.floor((e.loaded * 100) / e.total);
+        else if (e && e.loaded > 0) p = Math.min(99, Math.floor(e.loaded));
+      } catch (e2) {}
+      g.pct = Math.max(g.pct, Math.min(99, p | 0));
+      W.ui._gatePaint(g, 'Caching ' + g.pct + '%');
+    }, false);
+    ac.addEventListener('cached', terminal('cached'), false);
+    ac.addEventListener('noupdate', terminal('noupdate'), false);
+    ac.addEventListener('updateready', terminal('updateready'), false);
+    ac.addEventListener('error', terminal('error'), false);
+    ac.addEventListener('obsolete', terminal('obsolete'), false);
+  } catch (e3) {
+    g.failed = true;
+    W.ui._gatePaint(g, 'Cache failed - reload this page');
+    return g;
+  }
+  W.ui._gateEvaluate(g, 'page-open');
+  g.poll = setInterval(function () {
+    if (g.ready) { clearInterval(g.poll); g.poll = 0; return; }
+    var st = -1;
+    try { st = g.ac.status; } catch (ePoll) { return; }
+    if (st === 2 || st === 3) { g.sawBusy = true; g.idleSince = 0; return; }
+    if (st === 4) {
+      try { g.ac.swapCache(); } catch (eSwap) {}
+      W.ui._gateReady(g, 'updateready');
+      return;
+    }
+    if (st === 1) {
+      if (g.sawBusy) { W.ui._gateReady(g, 'idle-after-cache'); return; }
+      if (!g.idleSince) g.idleSince = Date.now();
+      if (Date.now() - g.idleSince >= 1000) W.ui._gateReady(g, 'idle');
+    }
+  }, 300);
+  return g;
+};
+
+/* Start button and auto-start call this. The callback runs once, when the gate is ready. */
+W.whenCacheReady = function (cb) {
+  var g = W.cacheGate || W.ui.initCacheGate();
+  if (g.ready) { cb(); return; }
+  g.waiters.push(cb);
+};
+
 W.ui.bindHome = function () {
   if (!W.state.pageReadyAt) W.state.pageReadyAt = Date.now();
   if (W.ui.bindSettings) W.ui.bindSettings();
@@ -520,127 +694,18 @@ W.ui.bindHome = function () {
 
   function cancelCountdown() {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = 0; }
+    W.ui._countdownOn = false;
     W.state.runStage = 'idle';
     if (go && !W.state.chainStarted) {
       go.disabled = false;
       go.classList.remove('is-cancel');
       go.textContent = W.t('startJailbreak');
+      if (W.cacheGate && !W.cacheGate.ready) W.ui._gatePaint(W.cacheGate, W.cacheGate.label);
     }
     if (cancel) cancel.hidden = true;
     if (W.els.countdownHint) W.els.countdownHint.textContent = '';
   }
 
-
-  /* AppCache must be fully ready before JB. Never arm iframe/startElapsed while
-     UNCACHED/CHECKING/DOWNLOADING. No blind timeout that starts JB anyway. */
-  function setCacheWaitUi(on, detail) {
-    try {
-      var box = document.getElementById('cacheFill');
-      var pctEl = document.getElementById('cacheFillPct');
-      var barEl = document.getElementById('cacheFillBar');
-      var subEl = document.getElementById('cacheFillSub');
-      if (box) box.hidden = true; /* never show Preparing modal */
-      if (on) {
-        if (pctEl && !pctEl.textContent) pctEl.textContent = '...';
-        if (subEl) subEl.textContent = detail || 'Waiting for cache before jailbreak...';
-        if (barEl && !barEl.style.width) barEl.style.width = '2%';
-      }
-      if (go && on) {
-        go.disabled = true;
-        go.classList.remove('is-cancel');
-        go.textContent = detail || (W.t('caching') || 'Caching...');
-      }
-      if (W.els && W.els.countdownHint) {
-        W.els.countdownHint.textContent = on ? (detail || 'Cache must finish before jailbreak') : '';
-      }
-    } catch (eUi) {}
-  }
-
-  function whenAppCacheReady(done) {
-    var ac = null;
-    try { ac = (typeof applicationCache !== 'undefined') ? applicationCache : null; } catch (e0) { ac = null; }
-    /* No html manifest (GitHub Pages host): start immediately. */
-    try {
-      var man = document.documentElement && document.documentElement.getAttribute('manifest');
-      if (!man) { setCacheWaitUi(false); done(); return; }
-    } catch (eMan) {}
-    /* No AppCache API (PC preview): allow start. */
-    if (!ac) { done(); return; }
-    var st = -1;
-    try { st = ac.status; } catch (e1) { setCacheWaitUi(true, 'Cache status unknown  -  waiting...'); return; }
-    /* 1=IDLE already cached and quiet. */
-    if (st === 1) {
-      setCacheWaitUi(false);
-      done();
-      return;
-    }
-    /* 4=UPDATEREADY: swap into the new cache, then start. */
-    if (st === 4) {
-      try { ac.swapCache(); } catch (eSwap) {}
-      setCacheWaitUi(false);
-      done();
-      return;
-    }
-    /* 0=UNCACHED 2=CHECKING 3=DOWNLOADING 5=OBSOLETE  -  wait for a real ready event.
-       Never start JB on a timer alone. */
-    var finished = false;
-    function finishOk(why) {
-      if (finished) return;
-      finished = true;
-      setCacheWaitUi(false);
-      try { if (W.uiLog) W.uiLog('[boot] AppCache ready (' + why + ') - starting chain', 'info'); } catch (e2) {}
-      done();
-    }
-    function keepWaiting(why) {
-      try { if (W.uiLog) W.uiLog('[boot] AppCache not ready: ' + why, 'warning'); } catch (e3) {}
-      setCacheWaitUi(true, 'Cache not ready  -  keep this page open');
-    }
-    setCacheWaitUi(true, st === 0 ? 'Loading cache before jailbreak...' : 'Caching files before jailbreak...');
-    try { if (W.uiLog) W.uiLog('[boot] waiting for AppCache (status=' + st + ')', 'info'); } catch (e4) {}
-    /* Soft nudge only: remind UI / poll IDLE; never call done() from a timeout. */
-    var nudge = setInterval(function () {
-      if (finished) { clearInterval(nudge); return; }
-      var cur = -1;
-      try { cur = ac.status; } catch (e5) { return; }
-      if (cur === 1) { clearInterval(nudge); finishOk('idle-poll'); return; }
-      if (cur === 4) {
-        clearInterval(nudge);
-        try { ac.swapCache(); } catch (eSwap2) {}
-        finishOk('updateready-poll');
-        return;
-      }
-      setCacheWaitUi(true, 'Still caching  -  jailbreak waits...');
-    }, 1500);
-    try {
-      ac.addEventListener('cached', function () { clearInterval(nudge); finishOk('cached'); }, false);
-      ac.addEventListener('noupdate', function () { clearInterval(nudge); finishOk('noupdate'); }, false);
-      ac.addEventListener('updateready', function () {
-        try { ac.swapCache(); } catch (eSwap3) {}
-        clearInterval(nudge);
-        finishOk('updateready');
-      }, false);
-      ac.addEventListener('progress', function (e) {
-        try {
-          var box = document.getElementById('cacheFill');
-          var pctEl = document.getElementById('cacheFillPct');
-          var barEl = document.getElementById('cacheFillBar');
-          var subEl = document.getElementById('cacheFillSub');
-          var p = 0;
-          if (e && e.total > 0) p = Math.floor((e.loaded * 100) / e.total);
-          else if (e && e.loaded > 0) p = Math.min(99, Math.floor(e.loaded));
-          if (box) box.hidden = false;
-          if (pctEl) pctEl.textContent = p + '%';
-          if (barEl) barEl.style.width = p + '%';
-          if (subEl) subEl.textContent = 'Caching before jailbreak...';
-          if (go) { go.disabled = true; go.textContent = 'Cache ' + p + '%'; }
-        } catch (eP) {}
-      }, false);
-      ac.addEventListener('error', function () { keepWaiting('error'); }, false);
-      ac.addEventListener('obsolete', function () { keepWaiting('obsolete'); }, false);
-    } catch (e6) {
-      keepWaiting('listener-failed');
-    }
-  }
 
   function beginJailbreak() {
     if (W.state.chainStarted) return;
@@ -648,7 +713,7 @@ W.ui.bindHome = function () {
     if (go) { go.disabled = true; go.classList.remove('is-cancel'); go.textContent = W.t('caching') || 'Waiting for cache...'; }
     W.state.safeRetryLeft = retryN();
     W.state.launcherChoice = W.getLauncherChoice ? W.getLauncherChoice() : W.CHOICE_ELF_LAUNCHER;
-    whenAppCacheReady(function () { if (go) { go.disabled = true; go.textContent = W.t('starting') || 'Starting...'; } if (W.start) W.start(); });
+    W.whenCacheReady(function () { if (W.state.chainStarted) return; if (go) { go.disabled = true; go.textContent = W.t('starting') || 'Starting...'; } if (W.start) W.start(); });
   }
 
   function rejbOn() {
@@ -702,7 +767,7 @@ W.ui.bindHome = function () {
       var readyAt = W.state.pageReadyAt || Date.now();
       var settleMs = Math.max(0, 1000 - (Date.now() - readyAt));
       setTimeout(function () {
-        whenAppCacheReady(function () { if (go) { go.disabled = true; go.textContent = W.t('starting') || 'Starting...'; } if (W.start) W.start(); });
+        W.whenCacheReady(function () { if (W.state.chainStarted) return; if (go) { go.disabled = true; go.textContent = W.t('starting') || 'Starting...'; } if (W.start) W.start(); });
       }, settleMs);
       return;
     }
@@ -711,6 +776,7 @@ W.ui.bindHome = function () {
     go.textContent = W.t('cancel') + '  ·  ' + remaining;
     if (cancel) cancel.hidden = true;
     if (W.els.countdownHint) W.els.countdownHint.textContent = '';
+    W.ui._countdownOn = true;
     autoTimer = setInterval(function () {
       remaining -= 1;
       if (remaining <= 0) {
@@ -877,4 +943,6 @@ W.ui.bindLauncherChoice = function () {
   bind(pickPm, W.CHOICE_PAYLOAD_MANAGER);
   W.ui.applyLauncherChoice(W.getLauncherChoice());
 };
+/* Listen before window load, so cached/noupdate is not missed. */
+try { if (W.ui.initCacheGate) W.ui.initCacheGate(); } catch (eEarlyGate) {}
 })(typeof window !== 'undefined' ? window : this);

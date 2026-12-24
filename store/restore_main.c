@@ -391,7 +391,7 @@ static int restore_app_db(char *concept_out, size_t concept_cap,
             "'$.TITLE', ?), '$.TITLE_01', ?)%s, "
             "'$._path_pic0_info', %lld), "
             "'$._path_pic0_info_time_stamp', %lld)%s, "
-            "'$.DEEPLINK_URI', '$.pic0Info'%s) WHERE titleId = ?",
+            "'$.DEEPLINK_URI', '$.pic0Info', '$.pic1Info'%s) WHERE titleId = ?",
             s->live_in_json ? "json_set(" : "",
             s->icon0_in_json ? "json_set(" : "",
             s->icon0_in_json ? ", '$.icon0Info', ?)" : "",
@@ -465,6 +465,17 @@ static int restore_app_db(char *concept_out, size_t concept_cap,
         goto fail;
     }
     total += n;
+
+    n = sqlite3_exec(db,
+        "UPDATE tbl_conceptmetadata SET ConceptInfoJson = "
+        "replace(replace(ConceptInfoJson, "
+        "',{\"data\":\"http:\\/\\/127.0.0.1:1022\\/app\\/index.html\",\"key\":\"deeplink_uri\",\"size\":36,\"type\":2}', ''), "
+        "'{\"data\":\"http:\\/\\/127.0.0.1:1022\\/app\\/index.html\",\"key\":\"deeplink_uri\",\"size\":36,\"type\":2},', '') "
+        "WHERE localConceptId = (SELECT localConceptId FROM tbl_contentinfo WHERE titleId = '" TILE_ID "')",
+        NULL, NULL, NULL);
+    if (n != SQLITE_OK) {
+        goto fail;
+    }
 
     sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
     *lock_refs = count_lock_refs(db, concept_out);
@@ -578,6 +589,17 @@ static int restore_info_db(const char *concept_id, const struct stock *s)
     n = run_bound(db,
         "UPDATE tbl_conceptinfo SET val = ? "
         "WHERE local_concept_id = ? AND key = 'concept_name_01'",
+        args, 2);
+    if (n < 0) {
+        goto fail;
+    }
+    total += n;
+
+    args[0] = concept_id;
+    args[1] = TILE_URL;
+    n = run_bound(db,
+        "DELETE FROM tbl_conceptinfo WHERE local_concept_id = ? "
+        "AND key = 'deeplink_uri' AND val = ?",
         args, 2);
     if (n < 0) {
         goto fail;

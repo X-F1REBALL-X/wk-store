@@ -148,12 +148,33 @@ W.startChain = function (skipElfSend) {
      then tip EL / return to Store. Relapse stays in the hidden iframe. */
   try {
     if (picked === 'wobkot') {
-      try { if (W.startElapsed) W.startElapsed(); } catch (ePe0) {}
-      if (W.bumpProgressFloor) W.bumpProgressFloor(5);
-      W.uiLog('Starting WebKit / Wobkot', 'info');
-      try { W.markTiming('iframe_request'); } catch (eR0) {}
-      location.assign(W.state.EXPLOIT_URL);
-      return;
+      /* Test: stay on this page. Drop the Store view first, then run Wobkot in the iframe. */
+      try {
+        if (W.state.mirrorTimer) {
+          clearInterval(W.state.mirrorTimer);
+          W.state.mirrorTimer = 0;
+        }
+      } catch (eStop) {}
+      try {
+        var imgs = document.images;
+        for (var ii = 0; ii < imgs.length; ii++) {
+          try { imgs[ii].removeAttribute('src'); } catch (eImg) {}
+        }
+      } catch (eImgs) {}
+      try {
+        var frame = document.getElementById('exploit');
+        var keep = frame;
+        var kids = Array.prototype.slice.call(document.body.children);
+        for (var ki = 0; ki < kids.length; ki++) {
+          if (kids[ki] !== keep) document.body.removeChild(kids[ki]);
+        }
+        if (frame) {
+          frame.hidden = false;
+          frame.removeAttribute('hidden');
+          frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;background:#f7f4ee';
+        }
+      } catch (eDrop) {}
+      try { if (globalThis.gc) globalThis.gc(); } catch (eGc) {}
     }
     if (!W.els.exploit) throw new Error('missing #exploit iframe');
     try {
@@ -247,6 +268,8 @@ window.addEventListener('load', function () {
   }
   W.ui.bindTheme();
   W.ui.bindToast();
+  /* One AppCache gate for page open and Start (ui.js). */
+  try { if (W.ui.initCacheGate) W.ui.initCacheGate(); } catch (eGate) {}
   if (W.ui.bindPowerTiles) W.ui.bindPowerTiles();
   /* Choice first so a later bindHome throw cannot leave Start/choice dead. */
   try { if (W.ui.bindLauncherChoice) W.ui.bindLauncherChoice(); } catch (eChoice) {}
@@ -268,47 +291,6 @@ window.addEventListener('load', function () {
   } catch (eV) {}
 
   /* self-update check disabled */
-  /* First-open AppCache fill: show percent while downloading. */
-  (function bindCacheFill() {
-    var box = document.getElementById('cacheFill');
-    var pctEl = document.getElementById('cacheFillPct');
-    var barEl = document.getElementById('cacheFillBar');
-    var subEl = document.getElementById('cacheFillSub');
-    if (!box || !pctEl || !barEl) return;
-    var ac = null;
-    try { ac = (typeof applicationCache !== 'undefined') ? applicationCache : null; } catch (e0) { return; }
-    if (!ac) return;
-    var best = 0;
-    function paint(p, sub) {
-      if (p < best) p = best; else best = p;
-      p = Math.max(0, Math.min(100, p | 0));
-      pctEl.textContent = p + '%';
-      barEl.style.width = p + '%';
-      if (sub && subEl) subEl.textContent = sub;
-      box.hidden = false;
-    }
-    function hide() { box.hidden = true; }
-    function onProgress(e) {
-      var p = 0;
-      try {
-        if (e && e.total > 0) p = Math.floor((e.loaded * 100) / e.total);
-        else if (e && e.loaded > 0) p = Math.min(99, Math.floor(e.loaded));
-      } catch (e1) {}
-      paint(p, 'Caching files...');
-    }
-    try {
-      ac.addEventListener('checking', function () { paint(Math.max(best, 1), 'Checking cache...'); }, false);
-      ac.addEventListener('downloading', function () { paint(Math.max(best, 2), 'Downloading...'); }, false);
-      ac.addEventListener('progress', onProgress, false);
-      ac.addEventListener('cached', function () { paint(100, 'Ready'); setTimeout(hide, 350); }, false);
-      ac.addEventListener('noupdate', hide, false);
-      ac.addEventListener('updateready', function () { paint(100, 'Ready'); setTimeout(hide, 350); }, false);
-      ac.addEventListener('error', hide, false);
-      ac.addEventListener('obsolete', hide, false);
-      if (ac.status === 2 || ac.status === 3) paint(Math.max(best, 1), 'Caching...');
-    } catch (e2) {}
-  })();
-
   try {
     var ac = (typeof applicationCache !== 'undefined') ? applicationCache : null;
     var st = ac ? ac.status : -1;

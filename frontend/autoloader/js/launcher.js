@@ -484,14 +484,7 @@ W.launcher.onAutoloadResult = function (data) {
     try { if (W.ui && W.ui.toast) W.ui.toast(W.t('jailbreakFail'), why, 'bad'); } catch (eT) {}
     W.finishProgressFail(W.t('jailbreakFail'));
     W.recordRun('fail');
-    /* Safe retry only if early stage. */
-    if (W.state.safeRetryLeft > 0 && W.state.progressPct < 32) {
-      W.state.safeRetryLeft -= 1;
-      W.uiLog('Safe retry left: ' + W.state.safeRetryLeft, 'warning');
-      setTimeout(function () {
-        try { location.reload(); } catch (e) {}
-      }, 800);
-    }
+    /* Stay on this page after an early fail. No automatic reload. */
   }
   setTimeout(function () {
     if (!data.ok) return;
