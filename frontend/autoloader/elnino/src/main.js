@@ -354,6 +354,19 @@ async function main() {
   set_pill('Opening ' + target.label + '...', '');
 
   const elfUrl = new URL('../payloads/' + target.elfName, window.location.href).href;
+  if (window.location.protocol === 'https:') {
+    // PS5 WebKit blocks fetch() from HTTPS to http://127.0.0.1:9021 (Mixed Content).
+    // Top-level navigation is allowed, and elfldr fetches the HTTPS payload URI directly.
+    set_top_step(3, true);
+    set_stage(5, true);
+    save_recent_run('ok', 'done');
+    set_pill('Jailbroken', 'ok');
+    show_elapsed();
+    await sleep(1000);
+    window.location.href = 'http://127.0.0.1:9021/?uri=' + encodeURIComponent(elfUrl);
+    return;
+  }
+
   await launch_elf_via_elfldr(elfUrl, target);
 
   set_top_step(3, true);
