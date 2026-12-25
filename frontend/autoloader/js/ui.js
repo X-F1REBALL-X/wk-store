@@ -227,14 +227,21 @@ W.ui.renderHomeInfo = function () {
   var fw = null, chain = null;
   try { fw = W.detectFirmware(); } catch (e) {}
   try {
-    if (!fw || W.recommendChain(fw)) {
-      chain = W.state && W.state.exploitMode ? W.state.exploitMode : W.getChainPref();
-    }
+    var rec = fw ? W.recommendChain(fw) : null;
+    var pref = W.getChainPref();
+    if (W.state && W.state.exploitMode) chain = W.state.exploitMode;
+    else if (!fw) chain = pref;
+    else if (W.fwSupports(pref, fw)) chain = pref;
+    else chain = rec;
   } catch (e2) {}
+  var chainLabel = chain ? (W.formatChainLabel ? W.formatChainLabel(chain) : (chain.charAt(0).toUpperCase() + chain.slice(1))) : '-';
+  if (chainLabel && chainLabel !== '-' && chainLabel === chainLabel.toLowerCase()) {
+    chainLabel = chainLabel.charAt(0).toUpperCase() + chainLabel.slice(1);
+  }
   set('hiFw', fw && fw.str ? fw.str : '-');
-  set('hiChain', chain ? chain.charAt(0).toUpperCase() + chain.slice(1) : '-');
+  set('hiChain', chainLabel);
   set('ldFw', fw && fw.str ? fw.str : '-');
-  set('ldChain', chain ? chain.charAt(0).toUpperCase() + chain.slice(1) : '-');
+  set('ldChain', chainLabel);
 
   /* Model: live  ->  cached CFI. Never '-' if we have a saved value. */
   var showModel = function (raw) {
@@ -346,6 +353,7 @@ W.ui.syncChainUi = function () {
   var poops = document.getElementById('chainPoops');
   var relapse = document.getElementById('chainRelapse');
   var wobkot = document.getElementById('chainWobkot');
+  var elnino = document.getElementById('openElnino');
   var auto = document.getElementById('chainAuto');
   var hint = W.els.chainHint;
   var start = document.getElementById('startJailbreak');
@@ -365,14 +373,16 @@ W.ui.syncChainUi = function () {
   if (umtx) { umtx.hidden = true; umtx.disabled = true; }
   gate(relapse, 'relapse');
   gate(wobkot, 'wobkot');
+  gate(elnino, 'elnino');
   if (poops) { poops.hidden = true; poops.disabled = true; }
   if (auto) { auto.hidden = true; auto.disabled = true; }
 
   var opts = document.querySelectorAll('#chainRow .opt');
   var i;
+  var activeChain = (rec === 'elnino') ? 'elnino' : pref;
   for (i = 0; i < opts.length; i++) {
-    var c = opts[i].getAttribute('data-chain');
-    if (c === pref) opts[i].classList.add('on');
+    var c = opts[i].getAttribute('data-chain') || (opts[i].id === 'openElnino' ? 'elnino' : '');
+    if (c === activeChain) opts[i].classList.add('on');
     else opts[i].classList.remove('on');
   }
 
@@ -408,7 +418,8 @@ W.ui.syncChainUi = function () {
     }
   }
   if (hint) {
-    if (pref === 'auto' && rec) hint.textContent = W.t('chainAutoPicks', { chain: W.formatChainLabel(rec) });
+    if (rec === 'elnino') hint.textContent = 'ElNino (default for this firmware)';
+    else if (pref === 'auto' && rec) hint.textContent = W.t('chainAutoPicks', { chain: W.formatChainLabel(rec) });
     else if (pref === 'poops') hint.textContent = W.t('chainPoopsHint');
     else if (pref === 'relapse') hint.textContent = W.t('chainRelapseHint');
     else if (pref === 'wobkot') hint.textContent = W.t('chainWobkotHint');

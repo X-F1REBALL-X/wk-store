@@ -124,7 +124,7 @@ static void wait_for_elf_sender(void) {
         break;
     }
 
-    sleep(1);
+    usleep(250000);
 }
 
 /* PS5 System Calls (Internal) */

@@ -66,16 +66,17 @@ W.LS_RETRY_KEY = 'wkal_safe_retries';
 W.LS_THEME_KEY = 'wkal-theme';
 W.LS_SOUND_KEY = 'wkal_sound';
 W.LS_HISTORY_KEY = 'wkal_jb_history';
+W.LS_LAUNCHER_KEY = 'wkal_launcher_choice';
 W.CHOICE_ELF_LAUNCHER = 'elf-launcher';
 W.CHOICE_PAYLOAD_MANAGER = 'payload-manager';
 
 W.getLauncherChoice = function () {
-  /* Payload Manager removed from UI; always Elf Launcher. */
-  return W.CHOICE_ELF_LAUNCHER;
+  var v = W.lsGet(W.LS_LAUNCHER_KEY, W.CHOICE_ELF_LAUNCHER);
+  return v === W.CHOICE_PAYLOAD_MANAGER ? W.CHOICE_PAYLOAD_MANAGER : W.CHOICE_ELF_LAUNCHER;
 };
 
 W.setLauncherChoice = function (choice) {
-  var v = W.CHOICE_ELF_LAUNCHER;
+  var v = choice === W.CHOICE_PAYLOAD_MANAGER ? W.CHOICE_PAYLOAD_MANAGER : W.CHOICE_ELF_LAUNCHER;
   W.lsSet(W.LS_LAUNCHER_KEY, v);
   W.state.launcherChoice = v;
   if (W.ui && W.ui.applyLauncherChoice) W.ui.applyLauncherChoice(v);
@@ -390,6 +391,7 @@ W.startElapsed = function (atMs) {
 };
 
 W.formatChainLabel = function (chain) {
+  if (chain === 'elnino') return 'ElNino';
   if (chain === 'relapse' || chain === 'wobkot' || chain === 'umtx2' || chain === 'poops' || chain === 'p2jb') return chain;
   return chain || '-';
 };

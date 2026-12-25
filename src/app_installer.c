@@ -11,12 +11,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #include "app_installer.h"
 #include "wkali.h"
 #include <ps5/kernel.h>
 
-#ifdef IGNIKEY_STORE
+#if defined(IGNIKEY_STORE) || defined(WKAL_SEED_PAYLOADS)
 #include "file_registry.h"
 #include "inflate.h"
 #endif
@@ -41,6 +42,7 @@ INCASSET(elfl_icon0_png, "assets/companions/elf-launcher/icon0.png");
 int sceAppInstUtilInitialize(void);
 int sceAppInstUtilTerminate(void);
 int sceAppInstUtilAppInstallAll(void *);
+int sceAppInstUtilAppUnInstall(const char *);
 
 /* Path buffers below are built as /user/app/<title_id>/... - title IDs are
  * fixed 9-char strings, so 256 bytes can never truncate. This guard keeps
@@ -68,6 +70,24 @@ static int mkdir_p(const char *path, mode_t mode) {
     return -1;
   }
   return 0;
+}
+
+static int file_matches(const char *path, const uint8_t *data, size_t size) {
+  struct stat st;
+  if (stat(path, &st) != 0 || (size_t)st.st_size != size)
+    return 0;
+  FILE *f = fopen(path, "rb");
+  if (!f)
+    return 0;
+  uint8_t *buf = malloc(size ? size : 1);
+  if (!buf) {
+    fclose(f);
+    return 0;
+  }
+  int same = (size == 0 || (fread(buf, 1, size, f) == size && memcmp(buf, data, size) == 0));
+  free(buf);
+  fclose(f);
+  return same;
 }
 
 static int install_file(const char *path, const uint8_t *data, size_t size) {
@@ -121,6 +141,13 @@ int wkali_install_app(void) {
            title_id);
 
   int first_install = !wkali_page_installed();
+  if (!first_install &&
+      file_matches(param_path, param_json, param_json_size) &&
+      file_matches(icon_path, icon0_png, icon0_png_size)) {
+    wkali_log("[WKALI] Page already up to date (%s), skipping AppInstall.\n",
+              title_id);
+    return 0;
+  }
   if (first_install) {
     wkali_log("[WKALI] Installing browser launcher app (%s)...\n", title_id);
   } else {
@@ -132,6 +159,12 @@ int wkali_install_app(void) {
   if ((err = sceAppInstUtilInitialize())) {
     wkali_log("[WKALI] sceAppInstUtilInitialize: error 0x%08X\n", err);
     return -1;
+  }
+
+  if (!first_install && !file_matches(param_path, param_json, param_json_size)) {
+    wkali_log("[WKALI] param.json changed, uninstalling old tile %s first...\n", title_id);
+    sceAppInstUtilAppUnInstall(title_id);
+    sleep(2);
   }
 
   char sce_sys_dir[256];
@@ -233,7 +266,7 @@ static int install_title_if_missing(const char *title_id, const char *label,
 }
 
 
-#ifdef IGNIKEY_STORE
+#if defined(IGNIKEY_STORE) || defined(WKAL_SEED_PAYLOADS)
 /* Find a registry entry whose path ends with suffix (versioned /app/<ver>/...). */
 static const FileEntry *registry_find_suffix(const char *suffix) {
   size_t slen;
@@ -307,6 +340,11 @@ int wkali_seed_launcher_files(void) {
   /* Install the serving executable in EL's own directory. No payload queue. */
   if (seed_registry_elf_to_path("/payloads/elf-launcher.elf",
                                 "/data/elf-launcher/elf-launcher.elf") != 0)
+    rc = -1;
+
+  /* Seed Payload Manager to disk so offline launch works without HTTP server. */
+  if (seed_registry_elf_to_path("/payloads/payload.elf",
+                                "/data/elf-launcher/payload.elf") != 0)
     rc = -1;
 
   /* Never keep .sha256 sidecars in the console mirror folder. */

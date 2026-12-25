@@ -90,6 +90,12 @@ def include_in_registry(path):
     name = os.path.basename(path.split("?", 1)[0])
     if name.endswith(".md") or name in ("favicon.svg", "logo.svg"):
         return False
+    # ElNino: drop unused repo assets / duplicate boot scripts / unused payload binary.
+    if "/elnino/" in path:
+        if "/elnino/docs/" in path or "/elnino/payloads/" in path or "/elnino/src/poc/" in path:
+            return False
+        if name in ("project-logo.png", "LICENSE", "styles.css", "boot.js"):
+            return False
     return True
 
 
@@ -284,7 +290,7 @@ def manifest_omits_unused_tree(path):
     # elfldr_embedded.js like Relapse, so payloads/elfldr.elf MUST be cached or
     # FALLBACK "/" returns HTML and prefetch dies with "not an ELF" in ~0.03s.
     if name.endswith(".elf") and "/relapse/" not in base0:
-        if not (name == "elfldr.elf" and "/wobkot/payloads/" in base0):
+        if not (name == "elfldr.elf" and ("/wobkot/payloads/" in base0 or "/elnino/" in base0)):
             return True
     if name in ("ps5-hero.jpg", "elf-launcher-icon.png"):
         return True
@@ -347,10 +353,16 @@ def build_manifest(files, version, build_time, app_dir, pointer_path, marker_pat
     marker implies the whole versioned directory was downloaded - and the
     pointer (frontend/pointer/index.html) verifies the marker's content before
     redirecting into it."""
+    import hashlib
+    _mh = hashlib.sha256()
+    for _mp, _md in files:
+        _mh.update(_mp.encode("utf-8"))
+        _mh.update(_md if isinstance(_md, (bytes, bytearray)) else open(_md, "rb").read())
+    _mdigest = _mh.hexdigest()[:12]
     lines = [
         "CACHE MANIFEST",
-        # No wall-clock: same STORE_VERSION + files => same manifest bytes.
-        f"# WK Store v{version} store-v{os.environ.get('STORE_VERSION', 'dev')} ignikey-v34 by X-F1REBALL-X - "
+        # Deterministic content hash: same STORE_VERSION + file bytes => same manifest; any file edit busts AppCache.
+        f"# WK Store v{version} store-v{os.environ.get('STORE_VERSION', 'dev')} ignikey-v34-{_mdigest} by X-F1REBALL-X - "
         "written by tools/gen_file_registry.py, do not edit.",
         "",
         "CACHE:",
@@ -411,7 +423,7 @@ def build_manifest(files, version, build_time, app_dir, pointer_path, marker_pat
         directory = os.path.dirname(path)
         # Never FALLBACK /relapse|wobkot|shared/ -> index.html: a failed
         # binary/module fetch would return HTML (e.g. "not an ELF") and JB dies.
-        if "/relapse" in directory or "/wobkot" in directory or directory.endswith("/shared"):
+        if "/relapse" in directory or "/wobkot" in directory or "/elnino" in directory or directory.endswith("/shared"):
             continue
         # Do not FALLBACK the versioned app root: /app/<ver>/foo?query misses
         # would become index.html (broke Wobkot Start -> empty Store page).

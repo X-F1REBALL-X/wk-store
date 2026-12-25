@@ -128,7 +128,7 @@ W.launcher.openWhenHttpReady = function (url, label, portHint, maxWaitMs, firstD
       if (!autoResendUsed) {
         autoResendUsed = true;
         W.uiLog('Auto-retry: re-sending pldmgr.elf to :9021 ...', 'warning');
-        W.launcher.requestResendAutoload('pldmgr.elf');
+        W.launcher.requestResendAutoload('payload.elf');
         started = Date.now();
         setTimeout(attempt, 4000);
         return;
@@ -281,10 +281,10 @@ W.launcher.probeQuick = function (cb) {
 
 W.autoloadElfName = function () {
   /* Prefer this run's choice (forceAutoloadName / state) over a drifted localStorage value. */
-  if (W.state.forceAutoloadName === 'pldmgr.elf'
+  if (W.state.forceAutoloadName === 'payload.elf'
       || W.state.launcherChoice === W.CHOICE_PAYLOAD_MANAGER
       || (W.getLauncherChoice && W.getLauncherChoice() === W.CHOICE_PAYLOAD_MANAGER)) {
-    return 'pldmgr.elf';
+    return 'payload.elf';
   }
   if (W.state.forceAutoloadName) return W.state.forceAutoloadName;
   /* Tip is NEVER in the Relapse/Poops/umtx2 chain. Chain = JB + elfldr only
@@ -417,7 +417,7 @@ W.launcher.openCompanionPage = function () {
 
 W.launcher.openNow = function () {
   W.state.launcherHttpOpenStarted = false;
-  var wantPm = (W.state.forceAutoloadName === 'pldmgr.elf')
+  var wantPm = (W.state.forceAutoloadName === 'payload.elf')
     || (W.state.launcherChoice === W.CHOICE_PAYLOAD_MANAGER)
     || (W.getLauncherChoice && W.getLauncherChoice() === W.CHOICE_PAYLOAD_MANAGER);
   if (wantPm) {

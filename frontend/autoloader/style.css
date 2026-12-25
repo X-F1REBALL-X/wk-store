@@ -528,3 +528,18 @@ body.done #loader #progressBar{width:100%!important;background:linear-gradient(9
 html.dark .power-tile{background:rgba(242,107,29,.12);border-color:rgba(242,107,29,.35);color:var(--ink)}
 html.dark .power-tile .pwr-t{color:var(--ink)}
 #loader .power-tiles{margin-top:.75rem}
+
+/* Compact right panel for more recent-jailbreak rows */
+.settings{padding:.85rem 1.1rem 1rem}
+.settings .label.slim{margin:.58rem 0 .26rem;font-size:.73rem}
+.settings .label.slim:first-child{margin-top:0}
+.settings .hint{margin:.25rem 0 0;font-size:.75rem}
+.settings .chips{gap:.3rem}
+.settings .chips .opt{padding:.42rem .55rem;min-height:2.05rem;border-radius:10px}
+.settings .chips .opt .t{font-size:.88rem}
+.settings .chips .opt .d{font-size:.68rem}
+.settings .chips#chainRow{gap:.3rem}
+.settings .chips#chainRow .opt{min-height:2.4rem}
+#autoStartRow{margin-bottom:.3rem}
+.settings .history{gap:.22rem}
+.settings .hrow{padding:.26rem .35rem;font-size:.8rem}

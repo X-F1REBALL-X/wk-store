@@ -225,11 +225,16 @@ function tipElfLauncherFromDisk() {
   tipElfUrl("http://127.0.0.1:9021/data/elf-launcher/elf-launcher.elf?t=" + Date.now(), "disk");
 }
 
+function wantPayloadManager() {
+  try { return localStorage.getItem("wkal_launcher_choice") === "payload-manager"; } catch (e) { return false; }
+}
+
 function tipElfLauncherBundled() {
   /* If the home tile / disk ELF was deleted, tip the Store-bundled ELF via elfldr ?uri=. */
   try {
     var m = String(location.pathname || "").match(/^(.*\/app\/[^/]+\/)/);
-    var abs = (location.origin || "") + (m ? m[1] : "/app/") + "payloads/elf-launcher.elf";
+    var elfName = wantPayloadManager() ? "payload.elf" : "elf-launcher.elf";
+    var abs = (location.origin || "") + (m ? m[1] : "/app/") + "payloads/" + elfName;
     var tip = "http://127.0.0.1:9021/?uri=" + encodeURIComponent(abs) + "&t=" + Date.now();
     tipElfUrl(tip, "bundled");
   } catch (e) {
@@ -243,7 +248,7 @@ function tipElfLauncherAll() {
      Never sync-probe :1000 (hangs and blocks page close). */
   if (__elTipDone) return;
   __elTipDone = true;
-  tipElfLauncherFromDisk();
+  if (!wantPayloadManager()) tipElfLauncherFromDisk();
   tipElfLauncherBundled();
 }
 

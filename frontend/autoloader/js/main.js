@@ -68,6 +68,10 @@ W.startChain = function (skipElfSend) {
     W.finishProgressFail(W.t('jailbreakFail'));
     return;
   }
+  if (picked === 'elnino') {
+    window.location.assign('elnino/index.html');
+    return;
+  }
   W.state.exploitMode = picked;
   W.setMeta(fw ? fw.str : '-', picked);
   if (W.els.detectChip) {

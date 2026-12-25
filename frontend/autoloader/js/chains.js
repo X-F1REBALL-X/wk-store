@@ -8,6 +8,7 @@ W.buildExploitUrls = function (autoloadName) {
     p2jb: 'slopkit/slopkit/p2jb.html?go=1&auto=1&production=1&log=debug&payload=1&autoload=' + autoloadName + '&v=final',
     relapse: 'relapse/index.html?autoload=' + autoloadName + '&v=1',
     wobkot: 'wobkot/index.html?autoload=' + autoloadName + '&v=1',
+    elnino: 'elnino/index.html',
     /* Must match poops.html PRODUCTION_QUERY / tools/gen_file_registry.py poops_iframe_url. */
     poops: 'slopkit/slopkit/poops.html?go=1&auto=1&production=1&trigger=netcontrol'
       + '&attempts=8&only=ps0_preflight,ps1_prepare,ps3_stage0,ps4_validate,'
@@ -29,6 +30,9 @@ W.fwSupports = function (chain, fw) {
   }
   if (chain === 'wobkot') {
     return (fw.num >= 6.0 && fw.num <= 13.60);
+  }
+  if (chain === 'elnino') {
+    return (fw.num >= 14.0 && fw.num <= 14.42);
   }
   if (chain === 'p2jb') return W.P2JB_FIRMWARES.indexOf(fw.str) !== -1;
   return false;
@@ -78,12 +82,13 @@ W.recommendChain = function (fw) {
     }
     return 'relapse';
   }
+  if (fw.num >= 14.0 && fw.num <= 14.42) return 'elnino';
   return null;
 };
 
 W.getChainPref = function () {
   var v = W.lsGet(W.LS_CHAIN_KEY, 'relapse');
-  if (v !== 'relapse' && v !== 'wobkot') {
+  if (v !== 'relapse' && v !== 'wobkot' && v !== 'elnino') {
     try { W.lsSet(W.LS_CHAIN_KEY, 'relapse'); } catch (e) {}
     return 'relapse';
   }
@@ -91,7 +96,7 @@ W.getChainPref = function () {
 };
 
 W.setChainPref = function (v) {
-  if (v !== 'relapse' && v !== 'wobkot') v = 'relapse';
+  if (v !== 'relapse' && v !== 'wobkot' && v !== 'elnino') v = 'relapse';
   W.lsSet(W.LS_CHAIN_KEY, v);
 };
 

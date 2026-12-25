@@ -118,7 +118,7 @@ int ps5_return_to_home(void) {
 
 }
 
-#ifdef IGNIKEY_STORE
+#if defined(IGNIKEY_STORE) || defined(WKAL_POWER_ELFS)
 
 #include "reboot_elf.h"
 

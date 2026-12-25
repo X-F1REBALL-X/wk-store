@@ -42,11 +42,7 @@
           </div>
           <p class="label" data-i18n="startJailbreakTitle">Start jailbreak</p>
           <p class="label slim" data-i18n="afterJb" hidden>After jailbreak, open</p>
-          <div class="choice-row" id="launcherChoice" role="group" aria-label="Launcher" hidden>
-            <button type="button" class="choice on" id="pickElf" data-choice="elf-launcher" hidden>
-              <span data-i18n="elfLauncher">Elf Launcher</span>
-            </button>
-          </div>
+
           <div class="startrow">
             <button type="button" id="startJailbreak" class="go" data-i18n="startJailbreak">Start</button>
           </div>
@@ -147,8 +143,15 @@
           <div class="chips" id="chainRow" role="group" aria-label="Exploit chain">
             <button type="button" class="opt on" id="chainRelapse" data-chain="relapse"><span class="t">Relapse</span><span class="d">FW 7.00-13.60</span></button>
             <button type="button" class="opt" id="chainWobkot" data-chain="wobkot"><span class="t">Wobkot</span><span class="d">FW 6.00-13.60</span></button>
+            <button type="button" class="opt" id="openElnino" data-chain="elnino"><span class="t">ElNino</span><span class="d">FW 14.00-14.42</span></button>
           </div>
           <p class="hint" id="chainHint"></p>
+
+          <p class="label slim" data-i18n="afterJb">After jailbreak</p>
+          <div class="chips" id="afterJbRow" role="group" aria-label="After jailbreak">
+            <button type="button" class="opt on" id="pickElf" data-choice="elf-launcher"><span class="t">Elf Launcher</span></button>
+            <button type="button" class="opt" id="pickPm" data-choice="payload-manager"><span class="t">Payload Manager</span></button>
+          </div>
 
           <p class="label slim" data-i18n="timingTitle">Timing</p>
           <div class="chips" id="autoStartRow">

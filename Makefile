@@ -104,9 +104,9 @@ $(FILE_REGISTRY_STAMP): $(FRONTEND_FILES) version icons payload-deps companions
 	STORE_VERSION=$(STORE_VERSION) $(PYTHON) tools/gen_file_registry.py $(FRONTEND_STAGE) $(FILE_REGISTRY_H) $(FILE_REGISTRY_C)
 	@touch $(FILE_REGISTRY_STAMP)
 
-$(ELF): $(FILE_REGISTRY_H) $(FILE_REGISTRY_C) $(SRCS) $(ICON0)
+$(ELF): $(FILE_REGISTRY_H) $(FILE_REGISTRY_C) $(SRCS) $(ICON0) store/build/reboot_elf.h store/build/poweroff_elf.h store/build/suspend_elf.h
 	@echo "Building $(ELF)..."
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(ELF) $(SRCS) $(FILE_REGISTRY_C) $(LIBS)
+	$(CC) $(CFLAGS) -DWKAL_SEED_PAYLOADS -DWKAL_POWER_ELFS -Istore/build $(LDFLAGS) -o $(ELF) $(SRCS) $(FILE_REGISTRY_C) $(LIBS)
 	@echo "Stripping $(ELF)..."
 	$(STRIP) $(ELF)
 
@@ -167,9 +167,9 @@ STORE_SRCS  := $(STORE_DIR)/store_remap.c $(STORE_DIR)/tile_edit.c \
 SQLITE_SRC  := $(STORE_DIR)/third_party/sqlite3.c
 SQLITE_FLAGS := -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION \
                 -DSQLITE_OMIT_WAL -DSQLITE_DEFAULT_MEMSTATUS=0 -w
-STORE_VERSION := 1.2.6
+STORE_VERSION := 1.2.7
 STORE_ELF   := WK_Store_V$(STORE_VERSION).elf
-STORE_CFLAGS := $(CFLAGS) -DIGNIKEY_STORE -DSTORE_VERSION='"$(STORE_VERSION)"' -I$(STORE_DIR) -I$(STORE_GEN) \
+STORE_CFLAGS := $(CFLAGS) -DIGNIKEY_STORE -DSTORE_VERSION='"$(STORE_VERSION)"' -I$(STORE_DIR) -Istore/build \
                 -I$(STORE_DIR)/third_party
 
 .PHONY: store
@@ -201,7 +201,7 @@ $(STORE_GEN)/sqlite3.o: $(SQLITE_SRC)
 	$(CC) -Os -ffunction-sections -fdata-sections -I$(TARGET)/include $(SQLITE_FLAGS) -c -o $@ $<
 
 $(STORE_ELF): $(FILE_REGISTRY_H) $(FILE_REGISTRY_C) $(SRCS) $(STORE_SRCS) \
-              $(STORE_GEN)/icon_png.h $(STORE_GEN)/pic0_png.h $(STORE_GEN)/reboot_elf.h $(STORE_GEN)/poweroff_elf.h $(STORE_GEN)/suspend_elf.h $(STORE_GEN)/sqlite3.o \
+              $(STORE_GEN)/icon_png.h $(STORE_GEN)/pic0_png.h store/build/reboot_elf.h store/build/poweroff_elf.h store/build/suspend_elf.h $(STORE_GEN)/sqlite3.o \
               $(STORE_DIR)/config.h $(STORE_DIR)/store_installer_page.h
 	@echo "Building $(STORE_ELF) (Store tile NPXS40047 -> :1022/app/index.html)..."
 	$(CC) $(STORE_CFLAGS) $(LDFLAGS) -o $@ $(SRCS) $(STORE_SRCS) $(FILE_REGISTRY_C) \
