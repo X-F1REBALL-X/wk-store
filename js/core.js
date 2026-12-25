@@ -167,7 +167,7 @@ W.formatLocalDateTime = function (ms) {
   var d = new Date(typeof ms === 'number' ? ms : Date.now());
   function p(n) { return (n < 10 ? '0' : '') + n; }
   return p(d.getMonth() + 1) + '-' + p(d.getDate())
-    + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
 };
 
 W.showJbOkToast = function (ip) {

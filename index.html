@@ -155,7 +155,7 @@
 
           <p class="label slim" data-i18n="timingTitle">Timing</p>
           <div class="chips" id="autoStartRow">
-            <label class="opt on" id="autoStartTile" for="autoJailbreak"><input type="checkbox" id="autoJailbreak" class="vh" checked /><span class="t" data-i18n="autoStartJb">Auto-start</span><span class="d" id="autoStartState">On</span></label>
+            <label class="opt" id="autoStartTile" for="autoJailbreak"><input type="checkbox" id="autoJailbreak" class="vh" /><span class="t" data-i18n="autoStartJb">Auto-start</span><span class="d" id="autoStartState">Off</span></label>
           </div>
           <p class="hint" data-i18n="startDelay">Delay</p>
           <div class="chips" id="startDelay" role="group" aria-label="Auto-start delay">
@@ -173,7 +173,7 @@
 
 
 
-          <p class="label slim" data-i18n="historyTitle">Recent</p>
+          <div class="history-head"><p class="label slim" data-i18n="historyTitle">Recent</p><button type="button" id="clearHistory" class="history-clear" hidden>Clear</button></div>
           <div id="historyList" class="history"></div>
           <p class="hint" id="historyEmpty" data-i18n="historyEmpty">No runs yet</p>
         </section>

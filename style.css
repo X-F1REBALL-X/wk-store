@@ -543,3 +543,9 @@ html.dark .power-tile .pwr-t{color:var(--ink)}
 #autoStartRow{margin-bottom:.3rem}
 .settings .history{gap:.22rem}
 .settings .hrow{padding:.26rem .35rem;font-size:.8rem}
+
+.history-head{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.85rem;margin-bottom:.35rem}
+.history-head .label.slim{margin:0}
+.history-clear{padding:.22rem .6rem;border-radius:8px;border:1px solid rgba(234,88,12,.38);background:rgba(255,255,255,.55);color:#7c2d12;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}
+.history-clear:hover,.history-clear:focus{background:#ea580c;color:#fff;border-color:#ea580c;outline:none}
+.history-clear[hidden]{display:none!important}
