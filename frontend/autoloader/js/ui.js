@@ -179,11 +179,14 @@ W.ui.renderHistory = function () {
   if (!list) return;
   var arr = W.loadHistory();
   list.innerHTML = '';
+  var clr = document.getElementById('clearHistory');
   if (!arr.length) {
     if (empty) empty.hidden = false;
+    if (clr) clr.hidden = true;
     return;
   }
   if (empty) empty.hidden = true;
+  if (clr) clr.hidden = false;
   var i, e, row, left, right, cls, when, dur, chain, ds, cs;
   for (i = 0; i < Math.min(arr.length, 6); i++) {
     e = arr[i];
@@ -198,7 +201,7 @@ W.ui.renderHistory = function () {
         var dt = new Date(e.ts), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
         if (!isNaN(dt.getTime())) {
           when = p2(dt.getMonth() + 1) + '-' + p2(dt.getDate())
-            + ' ' + p2(dt.getHours()) + ':' + p2(dt.getMinutes()) + ':' + p2(dt.getSeconds());
+            + ' ' + p2(dt.getHours()) + ':' + p2(dt.getMinutes());
         }
       }
     }
@@ -677,7 +680,7 @@ W.ui.bindHome = function () {
   }
 
   /* Auto-start ON by default (first visit). */
-  var savedAuto = W.lsGet(W.LS_AUTO_KEY, '1');
+  var savedAuto = W.lsGet(W.LS_AUTO_KEY, '0');
   if (auto) auto.checked = savedAuto !== '0';
   function paintAuto() {
     var tile = document.getElementById('autoStartTile');
@@ -872,6 +875,14 @@ W.ui.bindHome = function () {
 
   if (W.detectCfiPreJb) W.detectCfiPreJb();
   W.ui.syncChainUi();
+  var clearHistBtn = document.getElementById('clearHistory');
+  if (clearHistBtn && clearHistBtn.getAttribute('data-bound') !== '1') {
+    clearHistBtn.setAttribute('data-bound', '1');
+    clearHistBtn.onclick = function () {
+      try { localStorage.removeItem(W.LS_HISTORY_KEY); } catch (e) {}
+      W.ui.renderHistory();
+    };
+  }
   W.ui.renderHistory();
 
   /* Quick non-blocking probe: if Elf already up, show Open button.

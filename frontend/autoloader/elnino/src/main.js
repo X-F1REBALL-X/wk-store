@@ -333,7 +333,7 @@ async function main() {
 
   set_top_step(2, false);
   set_stage(2, false);
-  set_pill('Jailbreaking...', '');
+  set_pill('Please wait...', '');
   await sleep(120);
 
   const result = await fontranges_main();
