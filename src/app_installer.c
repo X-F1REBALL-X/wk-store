@@ -35,7 +35,7 @@
   extern const size_t name##_size;
 
 INCASSET(param_json, "assets/param.json");
-INCASSET(icon0_png, "assets/icon0.png");
+INCASSET(icon0_png, "store/icon0.png");
 INCASSET(elfl_param_json, "assets/companions/elf-launcher/param.json");
 INCASSET(elfl_icon0_png, "assets/companions/elf-launcher/icon0.png");
 
@@ -100,6 +100,7 @@ static int install_file(const char *path, const uint8_t *data, size_t size) {
     return -1;
   }
   fclose(f);
+  chmod(path, 0644);
   return 0;
 }
 
@@ -115,7 +116,10 @@ static int install_app(const char *title_id, const char *dir) {
   }
 
   if (sceAppInstUtilAppInstallTitleDir) {
-    return sceAppInstUtilAppInstallTitleDir(title_id, dir, 0);
+    int err = sceAppInstUtilAppInstallTitleDir(title_id, dir, 0);
+    if (!err)
+      return 0;
+    wkali_log("[WKALI] InstallTitleDir returned 0x%08X, trying InstallAll\n", err);
   }
 
   return sceAppInstUtilAppInstallAll(0);
@@ -140,10 +144,16 @@ int wkali_install_app(void) {
   snprintf(icon_path, sizeof(icon_path), "/user/app/%s/sce_sys/icon0.png",
            title_id);
 
+  char meta_dir[256];
+  char meta_icon[256];
+  snprintf(meta_dir, sizeof(meta_dir), "/user/appmeta/%s", title_id);
+  snprintf(meta_icon, sizeof(meta_icon), "/user/appmeta/%s/icon0.png", title_id);
+
   int first_install = !wkali_page_installed();
   if (!first_install &&
       file_matches(param_path, param_json, param_json_size) &&
-      file_matches(icon_path, icon0_png, icon0_png_size)) {
+      file_matches(icon_path, icon0_png, icon0_png_size) &&
+      file_matches(meta_icon, icon0_png, icon0_png_size)) {
     wkali_log("[WKALI] Page already up to date (%s), skipping AppInstall.\n",
               title_id);
     return 0;
@@ -161,9 +171,11 @@ int wkali_install_app(void) {
     return -1;
   }
 
-  if (!first_install && !file_matches(param_path, param_json, param_json_size)) {
-    wkali_log("[WKALI] param.json changed, uninstalling old tile %s first...\n", title_id);
+  if (!first_install) {
+    wkali_log("[WKALI] Reinstalling tile %s cleanly...\n", title_id);
     sceAppInstUtilAppUnInstall(title_id);
+    unlink(meta_icon);
+    rmdir(meta_dir);
     sleep(2);
   }
 
@@ -192,6 +204,10 @@ int wkali_install_app(void) {
     wkali_log("[WKALI] install_app: error 0x%08X\n", err);
     sceAppInstUtilTerminate();
     return -1;
+  }
+
+  if (mkdir_p(meta_dir, 0755) == 0) {
+    install_file(meta_icon, icon0_png, icon0_png_size);
   }
 
   wkali_log("[WKALI] Launcher app installed successfully.\n");

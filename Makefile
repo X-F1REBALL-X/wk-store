@@ -104,7 +104,7 @@ $(FILE_REGISTRY_STAMP): $(FRONTEND_FILES) version icons payload-deps companions
 	STORE_VERSION=$(STORE_VERSION) $(PYTHON) tools/gen_file_registry.py $(FRONTEND_STAGE) $(FILE_REGISTRY_H) $(FILE_REGISTRY_C)
 	@touch $(FILE_REGISTRY_STAMP)
 
-$(ELF): $(FILE_REGISTRY_H) $(FILE_REGISTRY_C) $(SRCS) $(ICON0) store/build/reboot_elf.h store/build/poweroff_elf.h store/build/suspend_elf.h
+$(ELF): $(FILE_REGISTRY_H) $(FILE_REGISTRY_C) $(SRCS) $(ICON0) store/icon0.png store/build/reboot_elf.h store/build/poweroff_elf.h store/build/suspend_elf.h
 	@echo "Building $(ELF)..."
 	$(CC) $(CFLAGS) -DWKAL_SEED_PAYLOADS -DWKAL_POWER_ELFS -Istore/build $(LDFLAGS) -o $(ELF) $(SRCS) $(FILE_REGISTRY_C) $(LIBS)
 	@echo "Stripping $(ELF)..."
