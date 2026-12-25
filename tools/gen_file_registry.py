@@ -154,7 +154,16 @@ def apply_store_version_placeholder(data):
     Makefile STORE_VERSION (visible Store UI version). Applied globally so
     HTML labels and JS cannot drift from the ELF name."""
     ver = os.environ.get("STORE_VERSION", "dev").strip() or "dev"
-    return data.replace(STORE_VERSION_PLACEHOLDER, ver.encode("utf-8"))
+    data = data.replace(STORE_VERSION_PLACEHOLDER, ver.encode("utf-8"))
+    if os.environ.get("UI_BRAND", "").strip() == "Autoloader":
+        for _old, _new in (
+            (b"<h1>WK <b>Store</b></h1>", b"<h1>WK <b>Autoloader</b></h1>"),
+            (b"<span class=\"wk\">WK</span> Store", b"<span class=\"wk\">WK</span> Autoloader"),
+            (b"<span>WK</span> Store", b"<span>WK</span> Autoloader"),
+            (b"<title>WK Store</title>", b"<title>WK Autoloader</title>"),
+        ):
+            data = data.replace(_old, _new)
+    return data
 
 
 def apply_exploit_mode_placeholder(path, data, app_dir):

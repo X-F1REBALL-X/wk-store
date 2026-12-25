@@ -6,40 +6,40 @@
     "localizedParameters": {
         "defaultLanguage": "en-US",
         "en-US": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "en-GB": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "es-ES": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "fr-FR": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "de-DE": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "pt-BR": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "ru-RU": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "ja-JP": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "zh-Hans": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "it-IT": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "ar-AE": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         },
         "he-IL": {
-            "titleName": "WK Store"
+            "titleName": "WK Autoloader"
         }
     }
 }
