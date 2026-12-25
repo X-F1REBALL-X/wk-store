@@ -40,9 +40,9 @@ If you prefer sending payloads from a PC or phone to `elfldr` on port `9021`:
 
 | File | What it does |
 |---|---|
-| [`WK_Store_V1.2.7.elf`](https://github.com/X-F1REBALL-X/wk-store/releases/latest/download/WK_Store_V1.2.7.elf) | Installs WK Store on the PlayStation Store tile (auto-reboots when done) |
-| [`WK_Autoloader_V1.2.7.elf`](https://github.com/X-F1REBALL-X/wk-store/releases/latest/download/WK_Autoloader_V1.2.7.elf) | Installs the standalone WK Autoloader tile in the Media tab |
-| [`WK_Store_Restore_V1.2.7.elf`](https://github.com/X-F1REBALL-X/wk-store/releases/latest/download/WK_Store_Restore_V1.2.7.elf) | Restores the original PlayStation Store tile (no auto-reboot) |
+| [`WK_Store_V1.2.8.elf`](https://github.com/X-F1REBALL-X/wk-store/releases/latest/download/WK_Store_V1.2.8.elf) | Installs WK Store on the PlayStation Store tile (auto-reboots when done) |
+| [`WK_Autoloader_V1.2.8.elf`](https://github.com/X-F1REBALL-X/wk-store/releases/latest/download/WK_Autoloader_V1.2.8.elf) | Installs the standalone WK Autoloader tile in the Media tab |
+| [`WK_Store_Restore_V1.2.8.elf`](https://github.com/X-F1REBALL-X/wk-store/releases/latest/download/WK_Store_Restore_V1.2.8.elf) | Restores the original PlayStation Store tile (no auto-reboot) |
 
 Always send payloads one at a time, and run Restore first when upgrading an existing Store tile install.
 
@@ -50,8 +50,8 @@ Always send payloads one at a time, and run Restore first when upgrading an exis
 
 | Chain | Firmware |
 |---|---|
-| **ElNino** | `14.00`, `14.02`, `14.20`, `14.40`, `14.42` |
-| **Wobkot** | `6.00`, `6.02`, `7.00`-`7.60`, `8.00`-`8.60`, `9.00`-`9.60`, `10.00`-`10.60`, `11.00`-`11.60`, `12.00`-`12.60`, `13.00`-`13.60` |
+| **ElNino** | `14.00` to `14.42` |
+| **Wobkot** | `6.00` to `13.60` |
 | **Relapse** | `7.00` to `13.60` |
 
 ## Features
@@ -59,7 +59,7 @@ Always send payloads one at a time, and run Restore first when upgrading an exis
 - Works online from the [public host](https://x-f1reball-x.github.io/wk-store/) or offline from the Store tile or Media tab tile.
 - Choose between **Elf Launcher** or **Payload Manager** to launch automatically after jailbreak.
 - Built-in **Power Off**, **Reboot**, and **Rest Mode** buttons updated for `14.42`.
-- Full Store tile restore via `WK_Store_Restore_V1.2.7.elf`.
+- Full Store tile restore via `WK_Store_Restore_V1.2.8.elf`.
 
 ## Screenshot
 
@@ -77,7 +77,7 @@ UI_BRAND=Autoloader make homescreen SDK=/path/to/ps5-payload-sdk
 make restore SDK=/path/to/ps5-payload-sdk
 ```
 
-Outputs `WK_Store_V1.2.7.elf`, `installer.elf` (standalone Media tile), and `WK_Store_Restore_V1.2.7.elf`.
+Outputs `WK_Store_V1.2.8.elf`, `installer.elf` (standalone Media tile), and `WK_Store_Restore_V1.2.8.elf`.
 
 ## License
 
