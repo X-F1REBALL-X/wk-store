@@ -4,7 +4,7 @@
   <img src="docs/img/banner-store.png" alt="WK Store" width="720">
 </p>
 
-Turns the PS5 Store tile into WK Store, or installs a standalone WK Autoloader tile in the Media tab. Open the tile, start the jailbreak, and Elf Launcher opens when it finishes.
+Turns the PS5 Store tile into WK Store, or installs a standalone WK Autoloader tile in the Media tab. Open the tile, start the jailbreak, and launch either Elf Launcher or Payload Manager when it finishes.
 
 Public web host: [https://x-f1reball-x.github.io/wk-store/](https://x-f1reball-x.github.io/wk-store/)
 
@@ -27,7 +27,7 @@ Send [`WK_Autoloader_V1.2.7.elf`](https://github.com/X-F1REBALL-X/wk-store/relea
 
 - Replaces the Store tile with WK Store, or installs as a standalone tile in the Media tab.
 - Three jailbreak chains: **ElNino** (14.00 to 14.42), **Wobkot** (6.00 to 13.60), and **Relapse** (7.00 to 13.60).
-- Elf Launcher installs in the Media tab and opens by itself after a successful jailbreak.
+- Choose between **Elf Launcher** (installed in the Media tab) or **Payload Manager** to launch automatically after a successful jailbreak.
 - Works offline after install, or online from the [public host](https://x-f1reball-x.github.io/wk-store/).
 - Built-in Rest Mode, Reboot, and Power Off buttons updated for 14.42.
 - A separate Restore ELF puts the original PlayStation Store tile back.
@@ -107,6 +107,7 @@ Third-party code keeps its own license where noted in the tree (for example MIT 
 - [Wobkot](https://github.com/ufm42/wobkot) by [ufm42](https://github.com/ufm42)
 - Relapse (PS5 WebKit / kernel chain)
 - [Elf Launcher](https://github.com/X-F1REBALL-X/elf-launcher)
+- [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) by [itsPLK](https://github.com/itsPLK)
 - [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk)
 
 Developed by X-F1REBALL-X.
