@@ -1,0 +1,82 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <script>(function(){var v="";try{v=localStorage.getItem("wkal-theme")||""}catch(e){}if(!/^(gray|white|gold|black)$/.test(v))v="";if(v){document.documentElement.setAttribute("data-theme",v);if(v==="gold"||v==="black")document.documentElement.className+=" dark"}}())</script>
+  <title>WK Autoloader</title>
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .elnino-page{width:min(760px,100%);margin:0 auto;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:.9rem;padding-top:.4rem}
+    .elnino-page .hero{padding:1.5rem 2rem 1.4rem;text-align:center}
+    .elnino-page .fw-detect{margin:.45rem 0 .7rem;color:var(--mute);font-weight:700;font-size:1.05rem;word-break:break-word;overflow-wrap:anywhere}
+    .elnino-page .fw-detect.fw-ok{color:var(--mint)}
+    .elnino-page .fw-detect.fw-bad{color:var(--bad)}
+    .en-pill{display:block;width:100%;max-width:26rem;margin:.2rem auto .85rem;padding:.75rem 2rem;border-radius:999px;background:#f26b1d;color:#fff;font-size:1.45rem;font-weight:800;letter-spacing:.01em}
+    .en-pill.ok{background:var(--mint)}
+    .en-pill.bad{background:var(--bad)}
+    .en-steps{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:.55rem;margin:.1rem 0 .85rem}
+    .en-step{padding:.34rem .9rem;border-radius:999px;font-size:.95rem;font-weight:700;border:1.5px solid var(--edge);color:var(--mute);background:var(--card2)}
+    .en-step.active{border-color:#f26b1d;color:#f26b1d;background:rgba(242,107,29,.1)}
+    .en-step.done{border-color:var(--mint);color:var(--mint);background:rgba(4,120,87,.1)}
+    .en-stage{margin:.2rem auto 0;padding:.75rem 1.15rem;max-width:28rem;text-align:left;border-radius:16px;background:var(--card2);border:1px solid var(--edge);font-size:1rem;line-height:1.45}
+    .en-row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:.22rem 0;color:var(--mute);font-weight:600;opacity:.65}
+    .en-row .en-l{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:.55rem}
+    .en-row .en-ic{width:1.15rem;text-align:center;font-weight:800}
+    .en-row.active{color:#f26b1d;font-weight:800;opacity:1}
+    .en-row.done{color:var(--mint);font-weight:700;opacity:1}
+    .en-row.fail{color:var(--bad);font-weight:800;opacity:1}
+    .en-elapsed{margin:.75rem 0 0;color:var(--mute);font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums}
+    .en-err{margin:.7rem auto 0;max-width:28rem;padding:.65rem 1rem;border-radius:14px;background:rgba(185,28,28,.09);border:1px solid rgba(185,28,28,.28);color:var(--bad);font-weight:700;font-size:.98rem;word-break:break-word;overflow-wrap:anywhere}
+    .back{align-self:center;margin:.2rem 0 0}
+    .back a{display:inline-block;padding:.45rem 1.3rem;border-radius:999px;border:1.5px solid var(--edge);background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
+    .log-card{display:none!important}
+    #footer{left:0;right:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="bar" id="topbar">
+      <div class="logo"><img src="../logo.png" alt="" width="46" height="46" /></div>
+      <div class="brand">
+        <h1>WK <b>Store</b></h1>
+      </div>
+      <div class="spacer"></div>
+    </header>
+
+    <main class="main elnino-page">
+      <section class="hero card" id="homeCard">
+        <div class="home-title"><span class="wk">WK</span> Store</div>
+        <div class="home-div"><i></i><svg class="home-lock" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#f26b1d"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="#f26b1d" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.3" r="1.6" fill="#fff"/><rect x="11.3" y="15.8" width="1.4" height="3" rx=".7" fill="#fff"/></svg><i></i></div>
+        <p class="en-pill" id="run-pill" aria-live="polite">Preparing...</p>
+        <div class="en-steps" id="run-steps" aria-label="Progress">
+          <span class="en-step active" data-step="1">1. Preparing</span>
+          <span class="en-step" data-step="2">2. Jailbreaking</span>
+          <span class="en-step" data-step="3">3. Done</span>
+        </div>
+        <div class="en-stage" id="dbg-stage" aria-live="polite">
+          <div class="en-row active" data-st="0"><span class="en-l"><span class="en-ic">&#9679;</span><span>Detecting firmware</span></span></div>
+          <div class="en-row" data-st="1"><span class="en-l"><span class="en-ic">&#9675;</span><span>Loading chain</span></span></div>
+          <div class="en-row" data-st="2"><span class="en-l"><span class="en-ic">&#9675;</span><span>Running jailbreak</span></span></div>
+          <div class="en-row" data-st="3"><span class="en-l"><span class="en-ic">&#9675;</span><span>Starting elfldr</span></span></div>
+          <div class="en-row" data-st="4"><span class="en-l"><span class="en-ic">&#9675;</span><span id="st-payload-label">Opening Elf Launcher</span></span></div>
+        </div>
+        <p class="en-elapsed" id="elapsed-msg" hidden></p>
+        <p id="restart-banner" class="en-err" role="alert" hidden>Something failed. Restart the PS5 and open this page again.</p>
+      </section>
+
+      <section class="card log-card" aria-label="Logs" hidden>
+        <span id="status-dot"></span><span id="status-text">Ready</span>
+        <div id="log-output"><pre id="console"></pre></div>
+      </section>
+      <p id="success-banner" hidden></p>
+      <p class="back"><a href="../index.html">Back</a></p>
+    </main>
+
+    <footer id="footer"><b>Developed by <a href="https://github.com/X-F1REBALL-X" target="_blank" rel="noopener">X-F1REBALL-X</a></b></footer>
+  </div>
+
+  <script src="src/main.js"></script>
+</body>
+</html>
